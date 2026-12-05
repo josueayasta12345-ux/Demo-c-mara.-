@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo de cámara WebRTC</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>Demostración de cámara</h1>
+  <p>Prueba de transmisión en tiempo real entre dos dispositivos. La cámara solo se activa cuando quien comparte pulsa el botón y concede el permiso del navegador.</p>
+  <label for="room">Código de conexión</label>
+  <div class="row"><input id="room" maxlength="40" autocomplete="off"><button id="newRoom" class="secondary">Generar código</button></div>
+  <p class="hint">Usa el mismo código en ambos celulares y no lo compartas con personas ajenas a la prueba.</p>
+  <div class="cards">
+    <a class="card" id="senderLink"><strong>Celular 1: compartir cámara</strong><span>Abre la cámara después de aceptar el permiso.</span></a>
+    <a class="card" id="viewerLink"><strong>Celular 2: ver transmisión</strong><span>Recibe el video compartido.</span></a>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const roomInput = document.querySelector("#room");
+const status = document.querySelector("#status");
+function makeCode() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => b.toString(16).padStart(2,"0")).join("");
+}
+function update() {
+  const room = roomInput.value.trim();
+  const ok = /^[A-Za-z0-9_-]{6,40}$/.test(room);
+  document.querySelector("#senderLink").href = ok ? `/emisor.html?room=${encodeURIComponent(room)}` : "#";
+  document.querySelector("#viewerLink").href = ok ? `/receptor.html?room=${encodeURIComponent(room)}` : "#";
+  document.querySelector("#senderLink").setAttribute("aria-disabled", String(!ok));
+  document.querySelector("#viewerLink").setAttribute("aria-disabled", String(!ok));
+  status.textContent = ok ? "Código listo. Abre cada enlace en un celular distinto." : "Genera o escribe un código de al menos 6 caracteres.";
+}
+document.querySelector("#newRoom").addEventListener("click", () => { roomInput.value = makeCode(); update(); });
+roomInput.addEventListener("input", update);
+roomInput.value = makeCode(); update();
+</script>
+</body></html>

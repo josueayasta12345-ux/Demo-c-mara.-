@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compartir cámara</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap">
+<h1>Compartir cámara</h1>
+<p>Esta página solicitará permiso para usar tu cámara y micrófono. El video se compartirá con quien tenga el código de esta sesión.</p>
+<p><b>Código:</b> <span id="roomLabel"></span></p>
+<video id="local" autoplay playsinline muted></video>
+<div class="row"><button id="start">Iniciar y compartir</button><button id="stop" class="danger" disabled>Detener cámara</button></div>
+<p id="status" role="status" aria-live="polite">La cámara está apagada.</p>
+<a href="/">Volver</a>
+</main>
+<script src="/socket.io/socket.io.js"></script><script src="peer.js"></script>
+<script>
+const room = new URLSearchParams(location.search).get("room");
+document.querySelector("#roomLabel").textContent = room || "No válido";
+createPeer({ role:"sender", room, video:document.querySelector("#local"),
+  onStatus: s => document.querySelector("#status").textContent=s,
+  startButton:document.querySelector("#start"), stopButton:document.querySelector("#stop")
+});
+</script></body></html>

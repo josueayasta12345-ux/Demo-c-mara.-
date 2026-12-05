@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ver transmisión</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap">
+<h1>Receptor de video</h1>
+<p>Esta pantalla solo recibe el video que la otra persona decidió compartir.</p>
+<p><b>Código:</b> <span id="roomLabel"></span></p>
+<video id="remote" autoplay playsinline controls></video>
+<p id="status" role="status" aria-live="polite">Esperando al emisor…</p>
+<a href="/">Volver</a>
+</main>
+<script src="/socket.io/socket.io.js"></script><script src="peer.js"></script>
+<script>
+const room = new URLSearchParams(location.search).get("room");
+document.querySelector("#roomLabel").textContent = room || "No válido";
+createPeer({ role:"viewer", room, video:document.querySelector("#remote"),
+  onStatus: s => document.querySelector("#status").textContent=s
+});
+</script></body></html>
